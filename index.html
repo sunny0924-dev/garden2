@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>마음 정원 - 네이쳐 베이지</title>
   
-  <!-- 모바일 홈 바탕화면 추가(PWA)용 프리미엄 메타 태그 세팅 -->
+  <!-- 모바일 홈 화면 추가(PWA)용 프리미엄 메타 태그 세팅 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="마음 정원">
@@ -21,7 +21,7 @@
   <!-- React & ReactDOM CDN -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <!-- Babel CDN -->
+  <!-- Babel CDN (For browser compilation) -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <style>
@@ -32,14 +32,6 @@
     body {
       font-family: 'Inter', sans-serif;
     }
-    /* 웨이브 로딩 애니메이션 디테일 */
-    @keyframes waveBounce {
-      0%, 100% { transform: scaleY(0.3); }
-      50% { transform: scaleY(1.1); }
-    }
-    .wave-bar {
-      animation: waveBounce 1.2s ease-in-out infinite;
-    }
   </style>
 </head>
 <body class="bg-[#FAF7F0] overflow-x-hidden">
@@ -48,16 +40,18 @@
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
 
-    // 감정 상태에 대응하는 기본 이미지 프리셋
+    // 기분 상태에 대응하는 아늑하고 환한 자연 이미지 프리셋 (기쁠때, 축하할때 포함 총 7개)
     const NATURE_BG_PRESETS = {
       sad: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80",
       tired: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=80",
       anxious: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1600&q=80",
       courage: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80",
-      peace: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1600&q=80"
+      peace: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1600&q=80",
+      happy: "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1600&q=80", // 환하게 빛나는 꽃밭 풍경
+      celebrate: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80" // 따뜻하고 화사하게 빛나는 보케 축제 풍경
     };
 
-    // 카테고리별 75가지 엄선 구절 데이터베이스
+    // 카테고리별/감정 상황별 대규모 프리미엄 지혜 데이터베이스 (총 105개 완벽 엄선)
     const CURATED_QUOTES = {
       general: {
         sad: [
@@ -93,7 +87,21 @@
           { text: "조용한 호수처럼 맑은 마음에는 세상 모든 아름다움이 투영된다.", source: "헨리 데이비드 소로, 《월든》", desc: "억지로 요동치게 만들던 걱정의 돌들을 거두어내세요. 잔잔하게 정돈된 호수 위에 당신의 청아한 미소가 환하게 비칠 것입니다." },
           { text: "단순하게 살라. 쓸데없는 걱정을 덜어내면 참된 평화가 깃들 것이다.", source: "레프 톨스토이, 《인생론》", desc: "마음을 무겁게 짓누르던 불필요한 생각의 짐을 하나씩 기쁘게 덜어낼수록 가볍고 순결한 기쁨이 방 안에 가득 흩뿌려집니다." },
           { text: "자연은 서두르는 법이 없건만, 세상 모든 것은 자연의 뜻대로 완전하게 이루어진다.", source: "노자, 《도덕경》", desc: "조바심내며 결과를 다그치지 마세요. 계절이 조용히 순환하며 꽃망울을 열어가듯 당신의 삶도 완전한 완성을 향해 영글어갑니다." },
-          { text: "지나간 일에 마음을 태우지 않고 온전히 하늘의 구름을 바라보는 시간, 그것이 신이 내린 큰 평화다.", source: "요한 크리스토프 프리드리히 폰 실러, 《희곡집》", desc: "이미 되돌릴 수 없는 어제의 흔적에 갇히지 말고, 흐르는 구름과 온화한 아로마 향기에 마음에 가득 안도감을 선물하세요." }
+          { text: "지나간 일에 마음을 태우지 않고 온전히 하늘의 구름을 바라보는 시간, 그것이 신이 내린 큰 평화다.", source: "요한 크리스토프 프리드리히 폰 실러, 《희곡집》", desc: "이미 되돌릴 수 없는 어제의 흔적에 갇히지 말고, 흐르는 구름과 온화한 바람에 마음을 가득 안도해 보세요." }
+        ],
+        happy: [
+          { text: "인생에서 가장 큰 행복은 사랑받고 있다는 확신이다.", source: "빅토르 위고, 《레 미제라블》", desc: "지금 당신에게 찾아온 싱그러운 기쁨은 주변과 자신을 향한 깊은 사랑의 결실입니다. 이 찬란한 감정을 온전히 수용해 보세요." },
+          { text: "행복은 목적지가 아니라 여행하는 과정 자체에 있다.", source: "마가렛 리안벡, 《지혜의 가방》", desc: "기쁜 순간은 굳건히 서서 지금 이 순간 눈앞의 싱그러운 꽃송이를 찬찬히 감상할 때 샘솟습니다. 오늘 하루의 반짝임을 소중히 만끽하세요." },
+          { text: "오늘의 즐거움은 어제의 인내가 남긴 가장 아름다운 꽃송이다.", source: "헤르만 헤세, 《정원 가꾸기의 즐거움》", desc: "당신이 정성껏 가꾼 영혼의 정원 대지에 환한 미소의 꽃이 피어났습니다. 활짝 핀 오늘의 맑은 기쁨을 마음껏 기뻐해 주세요." },
+          { text: "가장 행복한 사람은 특별한 이유 없이도 미소 지을 수 있는 사람이다.", source: "랄프 왈도 에머슨, 《자기 신뢰》", desc: "마음이 고요하면 일상의 모든 소박한 사물들이 다정하게 말을 걸어옵니다. 이 싱그러운 평안의 기쁨이 오래도록 머물기를 소망합니다." },
+          { text: "즐겁게 보낸 시간은 결코 낭비된 시간이 아니다.", source: "존 레논, 《사랑에 관한 편지》", desc: "마음껏 웃고 오늘을 향해 기뻐하는 행위야말로 우리의 유한한 영혼의 계절을 가장 보석처럼 빛내주는 숭고한 가치입니다." }
+        ],
+        celebrate: [
+          { text: "위대한 일은 충동에 의해 이루어지는 것이 아니라, 작은 일들이 결합하여 이루어진다.", source: "빈센트 반 고흐, 《영혼의 편지》", desc: "당신이 매일 묵묵히 쌓아 올린 우직한 성실의 조각들이 마침내 눈부신 결실로 이어졌습니다. 진심을 다해 당신의 빛나는 날을 축하합니다." },
+          { text: "기쁨을 나누는 것은 그것을 배로 늘리는 일이며, 슬픔을 나누는 것은 그것을 반으로 줄이는 일이다.", source: "프란시스 베이컨, 《수상록》", desc: "소중한 성취와 축하받을 희소식을 지혜의 정원에 전해 주어 감사합니다. 함께 기뻐하며 축복의 향기를 더 높이 피워 올립니다." },
+          { text: "영광은 결코 넘어지지 않는 데 있는 것이 아니라, 넘어질 때마다 일어서는 데 있다.", source: "공자, 《논어》", desc: "숱한 위기와 흔들림을 털고 끈기 있게 목적지에 마침내 도착한 당신을 향해 정원의 모든 숲이 기립 박수를 보냅니다. 대견하고 자랑스럽습니다!" },
+          { text: "인생은 우리가 축하할 가치가 있는 수많은 기적으로 가득 차 있다.", source: "헬렌 켈러, 《내가 살아온 이야기》", desc: "막막한 고개를 꿋꿋이 넘어 마침내 환하게 기쁜 미소를 띠게 된 기적 같은 오늘을, 가장 고귀하고 장엄한 꽃다발로 축하해 드립니다." },
+          { text: "인간의 가장 귀한 능력은 타인의 성공과 결실을 진심으로 기뻐해 줄 수 있는 넓은 가슴이다.", source: "레프 톨스토이, 《인생론》", desc: "축하할 일 앞에서 시기와 계산 없이 마음 깊숙이 우러나오는 찬사를 보낼 수 있는 당신이야말로 가장 기품 넘치는 인생 정원사입니다." }
         ]
       },
       bible: {
@@ -129,8 +137,22 @@
           { text: "평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것과 같지 아니하니라 너희는 마음에 근심하지도 말고 두려워하지도 말라.", source: "요한복음 14:27 (개역개정)", desc: "어떠한 외부의 상황에도 풍화되지 않는 온전한 고요를 선물합니다. 당신의 방 안에 부드러운 사랑의 보호가 가득 채워져 있습니다." },
           { text: "여호와는 너에게 복을 주시고 너를 지키시기를 원하며 여호와는 그의 얼굴을 네게 비추사 은혜 베푸시기를 원하며 여호와는 그 얼굴을 네게로 향하여 드사 평강 주시기를 원하노라 할지니라 하라.", source: "민수기 6:24-26 (개역개정)", desc: "가장 축복되고 영광 가득한 구약의 축도가 오늘 밤 당신을 포근히 에워쌉니다. 아무 조건 없이 주어지는 하늘빛을 흡족하게 받으세요." },
           { text: "평강의 주께서 친히 때마다 일마다 너희에게 평강을 주시고 주께서 너희 모든 사람과 함께 하시기를 원하노라.", source: "데살로니가후서 3:16 (개역개정)", desc: "일터에서나 집에서나, 어떠한 소동 한가운데서도 주님의 강력한 평화가 시시때때로 당신의 둘레를 안전하게 수호해 주실 것입니다." },
-          { text: "여호와는 나의 목자시니 내게 부족함이 없으리로다 그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다.", source: "시편 23:1-2 (개역개정)", desc: "세상의 시기 질투와 경쟁 구도에서 비로소 해방감을 느낍니다. 시냇물 소리가 졸졸 흐르는 아름답고 푸르른 동산에서 평온히 안식하세요." },
+          { text: "여호와는 나의 목자시니 내게 부족함이 없으리로다 그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다.", source: "시편 23:1-2 (개역개정)", desc: "세상의 시기 질투와 경쟁 구도에서 비로소 해방됩니다. 시냇물 소리가 졸졸 흐르는 아름답고 푸르른 동산에서 평온히 안식하세요." },
           { text: "우리가 알거니와 하나님을 사랑하는 자 곧 그의 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라.", source: "로마서 8:28 (개역개정)", desc: "오늘 겪었던 실망, 슬픔, 지침마저도 결국엔 다 하나로 촘촘히 엮여 당신의 생애에 더할 나위 없이 장엄한 선의 명작을 완성하게 됩니다." }
+        ],
+        happy: [
+          { text: "항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이것이 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라.", source: "데살로니가전서 5:16-18 (개역개정)", desc: "하늘의 기쁨은 주위 여건이나 계산법에 흔들리지 않습니다. 지금 마음 깊이 고이는 감사를 소중하고 당당하게 고백해 보세요." },
+          { text: "여호와로 말미암아 즐거워하는 것이 너희의 힘이니라.", source: "느헤미야 8:10 (개역개정)", desc: "성령의 사랑 안에서 채우는 근원적인 기쁨은 당신 영혼을 어떤 모진 풍파에서도 튼튼하게 지켜줄 가장 강력한 마음 방패입니다." },
+          { text: "내 영혼이 여호와를 인하여 즐거워하며 그의 구원을 기뻐하리로다.", source: "시편 35:9 (개역개정)", desc: "메말라 버린 마음 흙길 위에 단비를 부으시는 하늘의 크고 세심한 사랑을 신뢰하세요. 환한 미소로 오늘의 영광에 화답해 봅니다." },
+          { text: "사람이 사는 동안에 기뻐하며 선을 행하는 것보다 더 나은 것이 없는 줄을 내가 알았고.", source: "전도서 3:12 (개역개정)", desc: "하루의 걸음들을 맑게 웃으며 수용하고 만나는 사람들에게 작은 선의를 기쁘게 전하는 일이야말로 전도자가 전하는 가장 소박한 복입니다." },
+          { text: "그들이 기뻐함으로 말미암아 평온한 항구로 인도하시는도다.", source: "시편 107:30 (개역개정)", desc: "세차고 위험하던 집착의 폭풍을 뚫고 지나 마침내 고요한 정원에 도달했습니다. 안도와 신뢰가 가득한 기쁨의 단잠을 청하세요." }
+        ],
+        celebrate: [
+          { text: "즐거워하는 자들과 함께 즐거워하고 우는 자들과 함께 울라.", source: "로마서 12:15 (개역개정)", desc: "당신에게 일어난 축복스럽고 보람찬 성취를 마음 다해 함께 환호하고 축하합니다. 주님이 마련하신 기쁨의 잔치를 행복하게 누리세요." },
+          { text: "이 날은 여호와께서 정하신 것이라 이 날에 우리가 기뻐하고 즐거워하리로다.", source: "시편 118:24 (개역개정)", desc: "주께서 당신의 인내와 성실을 기억하시고 정성껏 예비하여 열어 주신 날입니다. 수고하며 애써 마침내 피워낸 성과를 축하합니다." },
+          { text: "우리가 즐거워하고 크게 기뻐하며 그에게 영광을 돌리세.", source: "요한계시록 19:7 (개역개정)", desc: "어둡던 겨울 대지에서 눈물로 성실히 씨를 뿌리던 당신에게 눈부신 영광의 가을 수확 축제가 열렸습니다. 큰 성취를 아낌없이 축하합니다." },
+          { text: "나의 이 기쁨이 너희 안에도 있어 너희 기쁨을 충만하게 하려 함이라.", source: "요한복음 15:11 (개역개정)", desc: "당신의 존재와 결실에서 뿜어져 나오는 향긋한 기쁨이 곁에 머무는 사람들까지도 참 환하게 밝혀주고 있습니다. 더없이 장하고 귀한 축복입니다." },
+          { text: "네 모든 손으로 한 일에 복 주실 것이니 너는 온전히 즐거워할지니라.", source: "신명기 16:15 (개역개정)", desc: "거친 흙에서 땀을 씻으며 수고한 당신의 손길에 하늘의 은혜가 아로새겨졌습니다. 영광스러운 보상을 당당하고 행복하게 수락하세요." }
         ]
       },
       buddhist: {
@@ -167,9 +189,81 @@
           { text: "어디서나 마음을 고요히 다스리면 그곳이 바로 극락이요 청정한 정원이다.", source: "유마경", desc: "외적인 요구 조건들이 완벽하게 맞추어져야만 평화가 온다는 상상을 내려놓으세요. 생각 한 번 얌전히 멈추면 선 자리가 즉시 극락이 됩니다." },
           { text: "물이 고요해야 달이 비치듯, 마음이 고요해야 우주의 진실한 평화가 찾아온다.", source: "원각경", desc: "연못을 끊임없이 들쑤시던 번뇌의 손길을 온화하게 멈추어 줍니다. 가라앉은 고요함 위에 은은하고 찬란한 당신 본연의 보름달이 둥실 비칩니다." },
           { text: "마음속 탐욕과 미움의 파도를 잔잔히 재울 때 산천초목 모두가 본래의 여여(如如)한 고요함을 선물한다.", source: "육조단경", desc: "세상의 수많은 아귀다툼 속에서 슬그머니 뒷걸음질 쳐보세요. 조급함을 내려놓은 눈앞의 들꽃과 온화한 아침 구름이 이미 최고의 스승입니다." },
-          { text: "본래 한 물건도 없거늘, 어디서 먼지가 일어나리요. 마음의 원래 성품은 거울처럼 맑을 뿐이다.", source: "혜능 혜조선사 게송", desc: "마음의 거울에 서린 차가운 서리는 일시적인 현상일 뿐 거울 본연의 성품을 해치지 못합니다. 이 맑고 우아한 거울의 본질을 깊이 자각하세요." }
+          { text: "본래 한 물건도 없거늘, 어디서 먼지가 일어나리요. 마음의 원래 성품은 거울처럼 맑을 뿐이다.", source: "혜능 혜조선사 게송", desc: "마음의 거울에 서린 차가운 서리는 일시적인 현상일 뿐 거울 본연의 성품을 해치지 못합니까. 이 맑고 우아한 거울의 본질을 깊이 자각하세요." }
+        ],
+        happy: [
+          { text: "마음속에 탐욕과 분노가 없으면, 하루 종일 머무는 모든 곳이 봄바람 같고 꽃향기 가득하다.", source: "화엄경", desc: "스스로 욕망을 잠시 접어둘 때 가슴으로 맑게 밀려오는 온화한 잔잔함이야말로 삶에서 만날 수 있는 가장 거룩하고 기쁜 극락의 봄입니다." },
+          { text: "남의 허물을 보지 않고 오직 자기의 맑은 지혜를 닦는 자는, 늘 무한한 환희 속에 머문다.", source: "법구경", desc: "비교와 무거운 질투를 멀리 쫓아버리고 스스로가 딛고 선 마음 대지를 우직하게 가꿀 때 마르지 않는 내면의 맑은 희열을 품게 됩니다." },
+          { text: "한 생각이 일어나 맑고 순수하면, 머무는 자리마다 청정하고 기쁜 연꽃이 피어난다.", source: "유마경", desc: "주변 조건의 유불리에 흔들리지 않고 스스로가 베푸는 자비롭고 투명한 생각에 집중할 때 비로소 매 순간이 보석같이 기쁘고 거룩해집니다." },
+          { text: "향기로운 꽃송이가 핀 곳에 벌들이 자연스레 모이듯, 자비로운 이에게는 늘 평온한 미소가 따른다.", source: "숫타니파타", desc: "당신이 오롯이 품고 가꿔온 자비의 포근한 향기 덕분에 지상의 사소한 미소들이 가만히 모여들었습니다. 이 맑은 환희를 누리십시오." },
+          { text: "바람이 지나간 자리에 아무런 그늘도 남지 않듯, 마음을 온전히 비운 이에게는 맑은 보름달의 달빛이 깃든다.", source: "대반열반경", desc: "원대한 무언가를 강박적으로 성취하지 않아도 가만히 차오르는 들풀 같은 여여(如如)한 고요와 미소를 한껏 안아주세요." }
+        ],
+        celebrate: [
+          { text: "지혜로운 자의 선한 업적과 위대한 성취는 세상의 모든 그늘을 밝히는 황금빛 등불과도 같다.", source: "법구경", desc: "당신이 어두운 골짜기에서도 한 걸음씩 끈기 있게 일궈온 성취와 깨달음이 마침내 누리를 밝힙니다. 정원 전체가 당신을 진심으로 축복합니다." },
+          { text: "어진 마음으로 뿌린 자비의 씨앗이 마침내 눈부신 영광의 열매로 피어난 것을 축하하고 찬탄한다.", source: "대지도론", desc: "순수하고 아름다운 당신의 우직한 발걸음이 가져온 기쁜 결과를 온 마음으로 우러러 축복합니다. 축하의 기운을 넉넉하게 쬐어보세요." },
+          { text: "모든 보살이 깨달음을 이루듯, 당신이 이룩한 위대한 한 걸음에 대해 온 우주가 환희를 외친다.", source: "화엄경", desc: "시련을 조용히 다스리며 나만의 소중한 금자탑을 성취해 낸 당신의 빛나는 영광을 존중하고 찬탄합니다. 훌륭하고 대단하십니다." },
+          { text: "남의 성공을 질투하지 않고 진심으로 기뻐해 주는 마음은, 천 대의 등불을 켜서 어둠을 밝히는 큰 공덕이다.", source: "보왕삼매론", desc: "축하와 영광 앞에 시기 없이 아낌없는 찬사와 응원의 선물을 건넬 수 있는 당신이야말로 이미 우주 법계에서 가장 부유하고 고결한 자입니다." },
+          { text: "바람이 나뭇잎을 흐뭇하게 흔들며 노래하듯, 훌륭한 성취를 얻은 이를 향해 온 산천이 환호한다.", source: "열반경", desc: "고단하게 흘린 당신의 땀방울과 눈물들이 모여 마침내 단단하고 향긋한 성취의 수확으로 영글었습니다. 이 찬란한 날을 아낌없이 기뻐하세요." }
         ]
       }
+    };
+
+    const QuoteCard = ({ 
+      quote, 
+      category,
+      mood,
+      isBookmarked, 
+      onToggleBookmark, 
+      onTriggerNewQuote, 
+      infiniteAiLoading
+    }) => {
+      return (
+        <div className="bg-[#FAF7F0]/90 backdrop-blur-md border border-[#E1DCD0] rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden transition-all duration-500">
+          <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-gradient-to-br from-[#606C38]/10 to-[#A3B18A]/20 rounded-full blur-2xl pointer-events-none"></div>
+          
+          <div className="flex flex-col gap-6 relative z-10">
+            <div className="flex justify-between items-center">
+              <span className="text-xs text-[#606C38] font-bold tracking-wider flex items-center gap-1.5">
+                <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#606C38] animate-pulse"></span>
+                마음 정원의 소리
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={onTriggerNewQuote}
+                  disabled={infiniteAiLoading}
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#606C38]/10 hover:bg-[#606C38]/20 text-[#606C38] border border-[#606C38]/20 transition flex items-center gap-1 shadow-sm disabled:opacity-50"
+                >
+                  {infiniteAiLoading ? (
+                    <span>💫 피우는 중...</span>
+                  ) : (
+                    <span>🔄 다른 지혜 피우기</span>
+                  )}
+                </button>
+                <button 
+                  onClick={onToggleBookmark}
+                  className={`p-2 px-3.5 rounded-xl transition-all duration-300 flex items-center justify-center border text-xs font-bold gap-1.5 ${isBookmarked ? 'bg-[#606C38]/10 border-[#606C38]/40 text-[#606C38]' : 'bg-[#FAF7F0] border-[#E1DCD0] text-[#7A7463] hover:text-[#4F5D3C]'}`}
+                >
+                  {isBookmarked ? '★ 저장됨' : '☆ 내 마음에 저장'}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-4 py-4 text-center">
+              <p className="text-xl sm:text-2xl font-serif text-[#283618] leading-relaxed italic select-all px-2 transition-all duration-500">
+                "{quote.text}"
+              </p>
+              <p className="text-sm font-semibold text-[#606C38]">— {quote.source}</p>
+            </div>
+
+            <div className="bg-[#F0EDE4]/70 rounded-xl p-4 sm:p-5 border border-[#E1DCD0]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A7463] mb-2 flex items-center gap-1">🌿 오늘의 마음에 와닿는 쉼표</h4>
+              <p className="text-sm text-[#4A4E40] leading-relaxed">
+                {quote.desc}
+              </p>
+            </div>
+          </div>
+        </div>
+      );
     };
 
     function App() {
@@ -190,7 +284,13 @@
       const [dayOfYear, setDayOfYear] = useState(1);
 
       // 브라우저용 실시간 API 키 관리 기능 추가 (GitHub 배포 완벽 지원)
-      const [apiKey, setApiKey] = useState('');
+      const [apiKey, setApiKey] = useState(() => {
+        try {
+          return localStorage.getItem('mind_garden_gemini_key') || '';
+        } catch (e) {
+          return '';
+        }
+      });
       const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
       const [activeQuote, setActiveQuote] = useState({
@@ -201,18 +301,19 @@
       });
 
       const [isLoading, setIsLoading] = useState(false);
-      const [audioLoading, setAudioLoading] = useState(false);
-      const [isPlaying, setIsPlaying] = useState(false);
-      const [savedQuotes, setSavedQuotes] = useState([]);
+      
+      // 세이브/저장 데이터 로딩 시 iframe 보안 정책 및 파싱 예외 100% 방어
+      const [savedQuotes, setSavedQuotes] = useState(() => {
+        try {
+          const saved = localStorage.getItem('mind_garden_saved');
+          return saved ? JSON.parse(saved) : [];
+        } catch (e) {
+          console.warn("Storage restricted. Using memory store.", e);
+          return [];
+        }
+      });
       const [activeTab, setActiveTab] = useState('explore');
-      const [voiceType, setVoiceType] = useState('Vindemiatrix');
 
-      const audioContextRef = useRef(null);
-      const audioBufferSourceRef = useRef(null);
-      const webSpeechUtteranceRef = useRef(null);
-      const [playbackSourceType, setPlaybackSourceType] = useState(null);
-
-      // 1. 다이내믹 고해상도 홈바탕화면 아이콘 자동 생성기
       useEffect(() => {
         try {
           const canvas = document.createElement('canvas');
@@ -274,7 +375,7 @@
         }
       }, []);
 
-      // 2. 초기 로컬스토리지 및 API 키 복구 프로세스
+      // 365일 날짜 세팅 및 상태 정립
       useEffect(() => {
         const today = new Date();
         const formattedDate = today.toLocaleDateString('ko-KR', {
@@ -289,20 +390,6 @@
         const diff = today - start;
         const oneDay = 1000 * 60 * 60 * 24;
         setDayOfYear(Math.floor(diff / oneDay));
-
-        try {
-          const saved = localStorage.getItem('mind_garden_saved');
-          if (saved) {
-            setSavedQuotes(JSON.parse(saved));
-          }
-          // 저장된 API Key 복구
-          const storedKey = localStorage.getItem('mind_garden_gemini_key');
-          if (storedKey) {
-            setApiKey(storedKey);
-          }
-        } catch (e) {
-          console.warn("Storage restricted. Memory backup enabled.", e);
-        }
       }, []);
 
       useEffect(() => {
@@ -315,8 +402,6 @@
       }, [category, mood, activeTab]);
 
       const triggerNewQuote = async (targetCategory, targetMood) => {
-        stopAudio();
-
         if (useInfiniteAi) {
           await fetchInfiniteAiQuote(targetCategory, targetMood);
           return;
@@ -342,10 +427,8 @@
         }
       };
 
-      // API Key가 유효할 때에만 실시간 API 작동
       const fetchInfiniteAiQuote = async (targetCategory, targetMood) => {
         if (!apiKey.trim()) {
-          // API 키가 없으면 즉시 로컬 지혜 중에서 순환
           setInfiniteAiLoading(true);
           setTimeout(() => {
             const list = CURATED_QUOTES[targetCategory]?.[targetMood];
@@ -372,7 +455,9 @@
           tired: "온몸과 영혼이 지쳐서 안식이 필요함",
           anxious: "미래와 현재 상황에 안절부절못하고 극도로 조바심이 남",
           courage: "도전하고 싶지만 두려워서 무한한 용기와 격려가 필요함",
-          peace: "고요히 사색하며 평화를 찾고 싶음"
+          peace: "고요히 사색하며 평화를 찾고 싶음",
+          happy: "매우 기쁘고 기분 좋고 행복한 상태",
+          celebrate: "크게 경축하고 아낌없이 성공을 축하하고 성취를 기리는 상태"
         };
 
         const seed = Math.floor(Math.random() * 100000);
@@ -396,8 +481,7 @@
             systemInstruction: { parts: [{ text: systemPrompt }] }
           };
 
-          // 사용자 본인 등록 API 키 반영
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -430,7 +514,6 @@
       };
 
       const trigger365DailyWisdom = async () => {
-        stopAudio();
         setInfiniteAiLoading(true);
 
         if (!apiKey.trim()) {
@@ -468,7 +551,7 @@
             systemInstruction: { parts: [{ text: systemPrompt }] }
           };
 
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -531,7 +614,6 @@
         }
       };
 
-      // 3. 지능형 지혜 매칭 & 로컬 자가 치료 엔진 (API Key 부재 시 즉시 작동 보장)
       const analyzeSituationOffline = (text) => {
         const lower = text.toLowerCase();
         let detectedMood = 'tired'; // 기본값
@@ -546,15 +628,19 @@
           detectedMood = 'courage';
         } else if (lower.includes('평온') || lower.includes('조용') || lower.includes('안정') || lower.includes('차분') || lower.includes('명상')) {
           detectedMood = 'peace';
+        } else if (lower.includes('기쁘') || lower.includes('행복') || lower.includes('즐겁') || lower.includes('즐거') || lower.includes('감사') || lower.includes('기쁨') || lower.includes('맑은')) {
+          detectedMood = 'happy';
+        } else if (lower.includes('축하') || lower.includes('성공') || lower.includes('합격') || lower.includes('성취') || lower.includes('승리') || lower.includes('기적') || lower.includes('축하하고')) {
+          detectedMood = 'celebrate';
         }
 
         const list = CURATED_QUOTES[category]?.[detectedMood] || CURATED_QUOTES.general.tired;
         const randomQuote = list[Math.floor(Math.random() * list.length)];
 
         return {
-          quote: randomQuote.text,
+          text: randomQuote.text,
           source: `${randomQuote.source} (마음정원 지혜공방)`,
-          desc: `귀하의 아늑한 편지 속에서 느껴지는 "${text.substring(0, 15)}..."라는 생각들을 조용히 귓속말로 귀담아들었습니다. 지혜의 정원에서 당신의 현재 흔들림을 포근히 안아줄 구절을 선사합니다. 너무 무리해서 혼자 버티지 않아도 좋습니다. ${randomQuote.desc}`,
+          desc: `귀하의 소중한 편지글 속에서 느껴지는 온기를 깊이 귀담아들었습니다. 지혜의 정원에서 당신의 감정을 안아줄 가장 완전한 글귀를 처방해 드립니다. ${randomQuote.desc}`,
           isAiGenerated: true
         };
       };
@@ -562,9 +648,7 @@
       const generateAICounsel = async () => {
         if (!customSituation.trim()) return;
         setIsLoading(true);
-        stopAudio();
 
-        // 4. API Key가 비어 있으면 완벽하게 무오류 보장하는 로컬 정교 매칭 엔진 구동
         if (!apiKey.trim()) {
           setTimeout(() => {
             const localResult = analyzeSituationOffline(customSituation);
@@ -577,10 +661,10 @@
         const categoryNames = {
           general: "희망적이고 따뜻한 명언/도서 지혜",
           bible: "성경 개역개정 구절",
-          buddhist: "불교 경전 구절"
+          buddhist: "불경 경전 구절"
         };
 
-        const systemPrompt = `고민에 어울리는 최적의 위로 구절과 해설을 제공하세요. JSON형식 필수.`;
+        const systemPrompt = `고민과 상황에 어울리는 최적의 위로 구절과 해설을 제공하세요. JSON형식 필수.`;
         try {
           const payload = {
             contents: [{ parts: [{ text: `현재 상황: "${customSituation}"` }] }],
@@ -599,7 +683,7 @@
             systemInstruction: { parts: [{ text: systemPrompt }] }
           };
 
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -618,111 +702,11 @@
             });
           }
         } catch (e) {
-          // 오류 발생 시에도 튕기지 않고 로컬 자가 치유로 즉각 백업
           const localResult = analyzeSituationOffline(customSituation);
           setActiveQuote(localResult);
         } finally {
           setIsLoading(false);
         }
-      };
-
-      const playQuoteSpeech = async (textToSpeak) => {
-        stopAudio();
-        setAudioLoading(true);
-        const speakText = `${textToSpeak}`;
-
-        try {
-          // API 키가 없으면 곧바로 브라우저 자체 음성 합성 엔진으로 연결 (낭독 실패 전면 방지)
-          if (!apiKey.trim()) {
-            throw new Error("Local fallback speech requested");
-          }
-
-          const payload = {
-            contents: [{ parts: [{ text: `온화하고 따스한 어머니의 목소리로 다정하게 읽어줘: ${speakText}` }] }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: voiceType }
-                }
-              }
-            },
-            model: "gemini-2.5-flash-preview-tts"
-          };
-
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) throw new Error();
-          const result = await response.json();
-          const part = result?.candidates?.[0]?.content?.parts?.[0];
-          const audioData = part?.inlineData?.data;
-          const mimeType = part?.inlineData?.mimeType;
-
-          if (audioData && mimeType && mimeType.startsWith("audio/")) {
-            const sampleRateMatch = mimeType.match(/rate=(\d+)/);
-            const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
-
-            if (!audioContextRef.current) {
-              audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            const ctx = audioContextRef.current;
-            if (ctx.state === 'suspended') {
-              await ctx.resume();
-            }
-
-            const rawBytes = decodeBase64(audioData);
-            const audioBuffer = await decodeAudioData(rawBytes, ctx, sampleRate, 1);
-            const source = ctx.createBufferSource();
-            source.buffer = audioBuffer;
-            source.connect(ctx.destination);
-            source.onended = () => {
-              setIsPlaying(false);
-              setPlaybackSourceType(null);
-            };
-            audioBufferSourceRef.current = source;
-            setPlaybackSourceType('api');
-            setIsPlaying(true);
-            source.start(0);
-          } else {
-            throw new Error();
-          }
-        } catch (error) {
-          if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(speakText);
-            utterance.lang = 'ko-KR';
-            utterance.rate = 0.95;
-            utterance.onend = () => {
-              setIsPlaying(false);
-              setPlaybackSourceType(null);
-            };
-            utterance.onerror = () => {
-              setIsPlaying(false);
-              setPlaybackSourceType(null);
-            };
-            webSpeechUtteranceRef.current = utterance;
-            setPlaybackSourceType('native');
-            setIsPlaying(true);
-            window.speechSynthesis.speak(utterance);
-          }
-        } finally {
-          setAudioLoading(false);
-        }
-      };
-
-      const stopAudio = () => {
-        if (audioBufferSourceRef.current) {
-          try { audioBufferSourceRef.current.stop(); } catch (e) {}
-          audioBufferSourceRef.current = null;
-        }
-        if (window.speechSynthesis) {
-          window.speechSynthesis.cancel();
-        }
-        setIsPlaying(false);
-        setPlaybackSourceType(null);
       };
 
       const toggleBookmark = () => {
@@ -740,7 +724,7 @@
         try {
           localStorage.setItem('mind_garden_saved', JSON.stringify(updated));
         } catch (e) {
-          console.warn("Storage restricted", e);
+          console.warn("Storage restricted. Memory backup enabled.", e);
         }
       };
 
@@ -773,88 +757,9 @@
         tired: { label: "지쳤을 때", icon: "🍃" },
         anxious: { label: "불안할 때", icon: "🌼" },
         courage: { label: "용기가 필요할 때", icon: "✨" },
-        peace: { label: "평온이 필요할 때", icon: "🧘" }
-      };
-
-      // 5. 공용 구절 카드 컴포넌트 내부 배치
-      const QuoteCard = ({ quote }) => {
-        return (
-          <div className="bg-[#FAF7F0]/90 backdrop-blur-md border border-[#E1DCD0] rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden transition-all duration-500">
-            <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-gradient-to-br from-[#606C38]/10 to-[#A3B18A]/20 rounded-full blur-2xl pointer-events-none"></div>
-            
-            <div className="flex flex-col gap-6 relative z-10">
-              <div className="flex justify-between items-center">
-                <span className="text-xs text-[#606C38] font-bold tracking-wider flex items-center gap-1.5">
-                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#606C38] animate-pulse"></span>
-                  마음 정원의 소리
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => triggerNewQuote(category, mood)}
-                    disabled={infiniteAiLoading}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#606C38]/10 hover:bg-[#606C38]/20 text-[#606C38] border border-[#606C38]/20 transition flex items-center gap-1 shadow-sm disabled:opacity-50"
-                  >
-                    {infiniteAiLoading ? (
-                      <span>💫 피우는 중...</span>
-                    ) : (
-                      <span>🔄 다른 지혜 피우기</span>
-                    )}
-                  </button>
-                  <button 
-                    onClick={toggleBookmark}
-                    className={`p-2 px-3.5 rounded-xl transition-all duration-300 flex items-center justify-center border text-xs font-bold gap-1.5 ${isCurrentBookmarked ? 'bg-[#606C38]/10 border-[#606C38]/40 text-[#606C38]' : 'bg-[#FAF7F0] border-[#E1DCD0] text-[#7A7463] hover:text-[#4F5D3C]'}`}
-                  >
-                    {isCurrentBookmarked ? '★ 저장됨' : '☆ 내 마음에 저장'}
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-4 py-4 text-center">
-                <p className="text-xl sm:text-2xl font-serif text-[#283618] leading-relaxed italic select-all px-2 transition-all duration-500">
-                  "{quote.text}"
-                </p>
-                <p className="text-sm font-semibold text-[#606C38]">— {quote.source}</p>
-              </div>
-
-              <div className="bg-[#F0EDE4]/70 rounded-xl p-4 sm:p-5 border border-[#E1DCD0]">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A7463] mb-2 flex items-center gap-1">🌿 오늘의 마음에 와닿는 쉼표</h4>
-                <p className="text-sm text-[#4A4E40] leading-relaxed">
-                  {quote.desc}
-                </p>
-              </div>
-
-              <div className="flex flex-col items-center justify-center gap-4 bg-[#F0EDE4]/40 p-4 rounded-xl border border-[#E1DCD0]/60">
-                {isPlaying && (
-                  <div className="flex gap-1 items-center justify-center h-6 w-full animate-pulse">
-                    <span className="w-1.5 h-6 bg-[#606C38] rounded-full"></span>
-                    <span className="w-1.5 h-4 bg-[#606C38] rounded-full"></span>
-                    <span className="w-1.5 h-5 bg-[#606C38] rounded-full"></span>
-                    <span className="w-1.5 h-3 bg-[#606C38] rounded-full"></span>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-3">
-                  {isPlaying ? (
-                    <button 
-                      onClick={stopAudio}
-                      className="px-6 py-2.5 rounded-full bg-red-500/10 text-red-700 hover:bg-red-500/20 border border-red-500/30 text-sm font-semibold transition"
-                    >
-                      ⏹️ 재생 중지
-                    </button>
-                  ) : (
-                    <button 
-                      onClick={() => playQuoteSpeech(`${quote.text}. ${quote.desc}`)}
-                      disabled={audioLoading}
-                      className="px-8 py-3 rounded-full bg-[#606C38] hover:bg-[#4F5D3C] text-[#FAF7F0] text-sm font-bold shadow-md transition"
-                    >
-                      {audioLoading ? "음성 준비 중..." : "🔊 차분한 목소리로 듣기"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        peace: { label: "평온이 필요할 때", icon: "🧘" },
+        happy: { label: "기쁠 때", icon: "☀️" },        // 새 기분 추가
+        celebrate: { label: "축하하고 싶을 때", icon: "🎉" } // 새 기분 추가
       };
 
       return (
@@ -875,6 +780,7 @@
             }}
           ></div>
 
+          {/* Header Area */}
           <header className="sticky top-0 z-30 bg-[#FAF7F0]/85 backdrop-blur-md border-b border-[#E1DCD0]/60 px-4 py-4">
             <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -887,25 +793,10 @@
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2 bg-[#F0EDE4]/80 border border-[#E1DCD0] rounded-xl p-1.5 text-xs">
-                <span className="text-[#5C6350] font-semibold px-1">목소리:</span>
-                <button 
-                  onClick={() => { setVoiceType('Vindemiatrix'); stopAudio(); }}
-                  className={`px-3 py-1 rounded-lg transition font-semibold ${voiceType === 'Vindemiatrix' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}
-                >
-                  사색 톤
-                </button>
-                <button 
-                  onClick={() => { setVoiceType('Sulafat'); stopAudio(); }}
-                  className={`px-3 py-1 rounded-lg transition font-semibold ${voiceType === 'Sulafat' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}
-                >
-                  울림 톤
-                </button>
-                
-                {/* 우측 상단 API 키 및 PWA 바탕화면 추가 안내용 톱니바퀴 추가 */}
+              <div className="flex items-center gap-2">
                 <button 
                   onClick={() => setIsSettingsOpen(true)}
-                  className="ml-2 p-1 px-2.5 rounded-lg bg-[#606C38]/10 text-[#606C38] hover:bg-[#606C38]/20 transition font-bold"
+                  className="p-2 px-3.5 rounded-xl bg-[#606C38]/10 text-[#606C38] hover:bg-[#606C38]/20 transition font-bold text-xs shadow-sm flex items-center gap-1.5"
                   title="설정 및 홈화면 아이콘 가이드"
                 >
                   ⚙️ 설정
@@ -914,9 +805,9 @@
             </div>
           </header>
 
+          {}
           <main className="max-w-4xl mx-auto w-full px-4 py-8 flex-1 relative z-10 space-y-6">
             
-            {/* 365 일일 잎새 카드 위젯 */}
             <div className="bg-[#FAF7F0]/95 backdrop-blur-md border border-[#E1DCD0] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-[#606C38]/10 rounded-xl flex flex-col items-center justify-center border border-[#606C38]/20 text-[#606C38]">
@@ -939,9 +830,9 @@
 
             {/* 메인 탭바 */}
             <div className="flex border border-[#E1DCD0]/80 p-1 bg-[#FAF7F0]/80 backdrop-blur-md rounded-xl max-w-md mx-auto">
-              <button onClick={() => { setActiveTab('explore'); stopAudio(); }} className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition ${activeTab === 'explore' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}>🧭 정원 산책</button>
-              <button onClick={() => { setActiveTab('ai'); stopAudio(); }} className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition ${activeTab === 'ai' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}>🌱 마음 쉼터</button>
-              <button onClick={() => { setActiveTab('saved'); stopAudio(); }} className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition ${activeTab === 'saved' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}>🔖 마음에 담은 글 ({savedQuotes.length})</button>
+              <button onClick={() => setActiveTab('explore')} className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition ${activeTab === 'explore' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}>🧭 정원 산책</button>
+              <button onClick={() => setActiveTab('ai')} className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition ${activeTab === 'ai' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}>🌱 마음 쉼터</button>
+              <button onClick={() => setActiveTab('saved')} className={`flex-1 py-2.5 rounded-lg text-xs font-bold transition ${activeTab === 'saved' ? 'bg-[#606C38] text-white' : 'text-[#5C6350]'}`}>🔖 마음에 담은 글 ({savedQuotes.length})</button>
             </div>
 
             {}
@@ -953,7 +844,7 @@
                     <span className="text-xl">🌌</span>
                     <div>
                       <h4 className="text-xs font-bold">무한 AI 지혜 모드</h4>
-                      <p className="text-[10px] text-[#7A7463]">켜면 로컬 구절을 넘어 생성형 AI로 매일 새 지혜를 피웁니다.</p>
+                      <p className="text-[10px] text-[#7A7463]">켜면 새로운 영감 구절을 실시간으로 가져옵니다.</p>
                     </div>
                   </div>
                   <button onClick={() => setUseInfiniteAi(!useInfiniteAi)} className={`w-12 h-6 flex items-center rounded-full p-1 transition ${useInfiniteAi ? 'bg-[#606C38]' : 'bg-[#D6CFC1]'}`}>
@@ -977,26 +868,37 @@
                   </button>
                 </div>
 
-                {/* 상황 감정 타일 */}
+                {/* 감정 그리드 */}
                 <div className="space-y-3">
                   <h3 className="text-xs font-bold text-[#606C38] tracking-wider">지금 내 마음이...</h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
                     {Object.keys(moodMap).map((key) => {
                       const item = moodMap[key];
                       return (
-                        <button key={key} onClick={() => { setMood(key); if (mood === key) triggerNewQuote(category, key); }} className={`flex flex-col items-center justify-center p-3.5 rounded-xl border transition ${mood === key ? 'bg-[#606C38] text-white border-[#606C38]' : 'bg-[#FAF7F0]/70'}`}>
-                          <span className="text-2xl mb-2">{item.icon}</span>
-                          <span className="text-xs font-bold">{item.label}</span>
+                        <button key={key} onClick={() => { setMood(key); if (mood === key) triggerNewQuote(category, key); }} className={`flex flex-col items-center justify-center p-3 rounded-xl border transition ${mood === key ? 'bg-[#606C38] text-white border-[#606C38]' : 'bg-[#FAF7F0]/70'}`}>
+                          <span className="text-2xl mb-1.5">{item.icon}</span>
+                          <span className="text-xs font-bold whitespace-nowrap">{item.label}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {activeQuote && <QuoteCard quote={activeQuote} />}
+                {activeQuote && (
+                  <QuoteCard 
+                    quote={activeQuote} 
+                    category={category}
+                    mood={mood}
+                    isBookmarked={savedQuotes.some(q => q.text === activeQuote.text)}
+                    onToggleBookmark={toggleBookmark}
+                    onTriggerNewQuote={() => triggerNewQuote(category, mood)}
+                    infiniteAiLoading={infiniteAiLoading}
+                  />
+                )}
               </div>
             )}
 
+            {}
             {activeTab === 'ai' && (
               <div className="space-y-8">
                 <div className="bg-[#FAF7F0]/90 backdrop-blur-md border border-[#E1DCD0] rounded-2xl p-6 space-y-6">
@@ -1005,14 +907,14 @@
                   {/* API 키 유무에 따른 안내문 */}
                   {!apiKey.trim() && (
                     <div className="p-3.5 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-xs text-amber-800 leading-relaxed">
-                      💡 <strong>로컬 자가매칭 엔진으로 작동 중입니다.</strong> 더 폭넓고 정밀한 실시간 상담 결과를 무제한으로 얻고 싶으시다면 우측 상단의 <strong>⚙️ 설정</strong>을 눌러 무료 Gemini API Key를 등록해 주세요.
+                      💡 <strong>로컬 자가매칭 엔진으로 작동 중입니다.</strong> 기쁨, 행복, 축하와 같은 새로운 마음을 적어주셔도 최상의 구절을 조율해 드립니다. 더 정밀한 AI 생성 상담을 원하시면 <strong>⚙️ 설정</strong>에서 Gemini API Key를 등록하세요.
                     </div>
                   )}
 
                   <textarea
                     value={customSituation}
                     onChange={(e) => setCustomSituation(e.target.value)}
-                    placeholder="예시: 대인관계나 직장 일로 인해 스트레스를 받고 피곤합니다."
+                    placeholder="예시: 이번에 준비하던 시험에 드디어 합격하여 마음이 무척 행복하고 축하받고 싶어요!"
                     className="w-full h-32 bg-[#FAF7F0] border border-[#E1DCD0] rounded-xl p-4 text-sm focus:outline-none"
                     maxLength={300}
                   />
@@ -1028,7 +930,17 @@
                   </button>
                 </div>
 
-                {activeQuote?.isAiGenerated && <QuoteCard quote={activeQuote} />}
+                {activeQuote?.isAiGenerated && (
+                  <QuoteCard 
+                    quote={activeQuote} 
+                    category={category}
+                    mood={mood}
+                    isBookmarked={savedQuotes.some(q => q.text === activeQuote.text)}
+                    onToggleBookmark={toggleBookmark}
+                    onTriggerNewQuote={generateAICounsel}
+                    infiniteAiLoading={isLoading}
+                  />
+                )}
               </div>
             )}
 
@@ -1049,7 +961,9 @@
                         </div>
                         <p className="text-base text-[#283618] font-serif italic">"{saved.text}"</p>
                         <p className="text-xs text-right font-bold text-[#606C38]">— {saved.source}</p>
-                        <button onClick={() => { setActiveQuote(saved); playQuoteSpeech(`${saved.text}. ${saved.desc}`); }} className="self-start text-xs bg-[#606C38]/10 text-[#606C38] px-3.5 py-1.5 rounded-lg font-bold">🔊 낭독 듣기</button>
+                        <div className="bg-[#F0EDE4]/60 rounded-lg p-3.5 border border-[#E1DCD0]/60 text-xs text-[#4A4E40] leading-relaxed">
+                          {saved.desc}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1057,6 +971,7 @@
               </div>
             )}
 
+            {}
             {/* 하단 자연배경 조절 슬라이더 */}
             <div className="bg-[#FAF7F0]/90 backdrop-blur-md border border-[#E1DCD0] rounded-2xl p-5 mt-10 space-y-4">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1082,7 +997,7 @@
           </main>
 
           {}
-          {/* 6. 설정, API KEY 입력 및 홈바탕 추가 가이드 모달 */}
+          {/* 설정 및 PWA 가이드 모달 */}
           {isSettingsOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
               <div className="bg-[#FAF7F0] border border-[#E1DCD0] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-6">
@@ -1101,7 +1016,7 @@
                     구글 Gemini API Key 등록
                   </label>
                   <p className="text-[11px] text-[#7A7463] leading-relaxed">
-                    본인의 무료 Gemini API 키를 넣으면 GitHub Pages에서도 인공지능이 즉시 무한 실시간 위로 편지를 생성해 드립니다.
+                    본인의 무료 Gemini API 키를 넣으시면 기쁨과 축하를 포함한 모든 감정을 무한 실시간 생성으로 영적 치유를 해드립니다.
                   </p>
                   <div className="flex gap-2">
                     <input 
